@@ -21,23 +21,9 @@
     box-shadow: 0 2px 12px rgba(0,0,0,0.08);
     padding: 24px 20px;
   }
-  h1 {
-    font-size: 20px;
-    margin: 0 0 4px;
-    color: #0f172a;
-  }
-  .subtitle {
-    font-size: 13px;
-    color: #64748b;
-    margin: 0 0 24px;
-  }
-  label {
-    display: block;
-    font-size: 13px;
-    font-weight: 600;
-    color: #334155;
-    margin: 16px 0 6px;
-  }
+  h1 { font-size: 20px; margin: 0 0 4px; color: #0f172a; }
+  .subtitle { font-size: 13px; color: #64748b; margin: 0 0 24px; }
+  label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin: 16px 0 6px; }
   input, select {
     width: 100%;
     padding: 12px 14px;
@@ -46,16 +32,8 @@
     font-size: 15px;
     background: #f8fafc;
   }
-  input:focus, select:focus {
-    outline: none;
-    border-color: #25d366;
-    background: #fff;
-  }
-  .hint {
-    font-size: 12px;
-    color: #94a3b8;
-    margin-top: 4px;
-  }
+  input:focus, select:focus { outline: none; border-color: #25d366; background: #fff; }
+  .hint { font-size: 12px; color: #94a3b8; margin-top: 4px; }
   button {
     width: 100%;
     margin-top: 28px;
@@ -68,51 +46,13 @@
     font-weight: 700;
     cursor: pointer;
   }
-  button:disabled {
-    background: #94a3b8;
-    cursor: not-allowed;
-  }
-  #result {
-    margin-top: 18px;
-    padding: 14px;
-    border-radius: 10px;
-    font-size: 14px;
-    display: none;
-    white-space: pre-wrap;
-  }
-  #result.ok {
-    display: block;
-    background: #ecfdf5;
-    color: #065f46;
-    border: 1px solid #a7f3d0;
-  }
-  #result.err {
-    display: block;
-    background: #fef2f2;
-    color: #991b1b;
-    border: 1px solid #fecaca;
-  }
-  .row2 {
-    display: flex;
-    gap: 12px;
-  }
-  .row2 > div {
-    flex: 1;
-  }
-  .logo-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 4px;
-  }
-  .badge {
-    background: #ecfdf5;
-    color: #16a34a;
-    font-size: 11px;
-    font-weight: 700;
-    padding: 3px 8px;
-    border-radius: 999px;
-  }
+  button:disabled { background: #94a3b8; cursor: not-allowed; }
+  #result { margin-top: 18px; padding: 14px; border-radius: 10px; font-size: 14px; display: none; white-space: pre-wrap; }
+  #result.err { display: block; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+  .row2 { display: flex; gap: 12px; }
+  .row2 > div { flex: 1; }
+  .logo-row { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .badge { background: #ecfdf5; color: #16a34a; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
 </style>
 </head>
 <body>
@@ -121,13 +61,13 @@
       <h1>Agendar cita manual</h1>
       <span class="badge">UDM</span>
     </div>
-    <p class="subtitle">Llena los datos y se crea la cita directamente en el calendario. Los recordatorios automáticos por WhatsApp se activan solos.</p>
+    <p class="subtitle">Llena los datos y se crea la cita directamente en el calendario. Los recordatorios automaticos por WhatsApp se activan solos.</p>
 
-    <form id="citaForm">
+    <form id="citaForm" action="https://hook.us2.make.com/7oqpk9ttc2xhf76b0pkqwchzq7e1ufjn" method="GET" target="_blank">
       <label for="nombre">Nombre completo del paciente</label>
-      <input type="text" id="nombre" required placeholder="Ej. Kimberly Pérez">
+      <input type="text" id="nombre" required placeholder="Ej. Kimberly Perez">
 
-      <label for="cedula">Cédula</label>
+      <label for="cedula">Cedula</label>
       <input type="text" id="cedula" required placeholder="Ej. 8-988-677">
 
       <label for="estudio">Estudio</label>
@@ -144,9 +84,12 @@
         </div>
       </div>
 
-      <label for="telefono">Teléfono del paciente (WhatsApp)</label>
+      <label for="telefono">Telefono del paciente (WhatsApp)</label>
       <input type="tel" id="telefono" required placeholder="Ej. 6740-7511">
-      <p class="hint">Sin el +507, solo el número. Se agrega automáticamente el código de Panamá.</p>
+      <p class="hint">Sin el +507, solo el numero. Se agrega automaticamente el codigo de Panama.</p>
+
+      <input type="hidden" name="datos_cita" id="datos_cita">
+      <input type="hidden" name="telefono" id="telefono_final">
 
       <button type="submit" id="submitBtn">Crear cita</button>
     </form>
@@ -155,31 +98,7 @@
   </div>
 
 <script>
-const WEBHOOK_URL = "https://hook.us2.make.com/7oqpk9ttc2xhf76b0pkqwchzq7e1ufjn";
-
-// Prellenar el formulario si el enlace trae los datos del paciente
-(function prefillFromURL() {
-  const params = new URLSearchParams(window.location.search);
-  const map = {
-    nombre: 'nombre',
-    cedula: 'cedula',
-    estudio: 'estudio',
-    telefono: 'telefono',
-    fecha: 'fecha',
-    hora: 'hora'
-  };
-  Object.keys(map).forEach(function(param) {
-    const value = params.get(param);
-    if (value) {
-      const el = document.getElementById(map[param]);
-      if (el) el.value = decodeURIComponent(value);
-    }
-  });
-})();
-
-document.getElementById('citaForm').addEventListener('submit', async function(e) {
-  e.preventDefault();
-  const btn = document.getElementById('submitBtn');
+document.getElementById('citaForm').addEventListener('submit', function(e) {
   const resultEl = document.getElementById('result');
   resultEl.className = '';
   resultEl.style.display = 'none';
@@ -187,51 +106,26 @@ document.getElementById('citaForm').addEventListener('submit', async function(e)
   const nombre = document.getElementById('nombre').value.trim();
   const cedula = document.getElementById('cedula').value.trim();
   const estudio = document.getElementById('estudio').value.trim();
-  const fecha = document.getElementById('fecha').value; // YYYY-MM-DD
-  const hora = document.getElementById('hora').value; // HH:MM
+  const fecha = document.getElementById('fecha').value;
+  const hora = document.getElementById('hora').value;
   let telefono = document.getElementById('telefono').value.trim().replace(/[^0-9]/g, '');
 
   if (telefono.length === 8) {
     telefono = '507' + telefono;
-  } else if (telefono.startsWith('507') === false && telefono.length > 8) {
-    // leave as-is, assume already has country code
+  }
+
+  if (!nombre || !cedula || !estudio || !fecha || !hora || !telefono) {
+    e.preventDefault();
+    resultEl.className = 'err';
+    resultEl.textContent = 'Falta llenar algun campo.';
+    resultEl.style.display = 'block';
+    return;
   }
 
   const datosCita = ['AGENDAR_CITA', nombre, cedula, 'vacio', estudio, fecha, hora].join('|');
 
-  const url = new URL(WEBHOOK_URL);
-  url.searchParams.set('datos_cita', datosCita);
-  url.searchParams.set('telefono', telefono);
-
-  btn.disabled = true;
-  btn.textContent = 'Creando cita...';
-
-  try {
-    const resp = await fetch(url.toString(), { method: 'GET' });
-    const text = await resp.text();
-    let data;
-    try { data = JSON.parse(text); } catch (err) { data = null; }
-
-    if (resp.ok && data && data.ok) {
-      resultEl.className = 'ok';
-      resultEl.textContent = '✅ Cita creada correctamente.\n\n' +
-        'Paciente: ' + nombre + '\n' +
-        'Estudio: ' + estudio + '\n' +
-        'Fecha: ' + fecha + ' ' + hora + '\n\n' +
-        (data.evento_link ? 'Ver en Google Calendar: ' + data.evento_link : '');
-      document.getElementById('citaForm').reset();
-    } else {
-      resultEl.className = 'err';
-      resultEl.textContent = '⚠️ Algo salió mal creando la cita. Respuesta del servidor:\n' + text;
-    }
-  } catch (err) {
-    resultEl.className = 'err';
-    resultEl.textContent = '⚠️ No se pudo conectar con el servidor. Verifica tu conexión e intenta de nuevo.\n\n' + err.message;
-  } finally {
-    resultEl.style.display = 'block';
-    btn.disabled = false;
-    btn.textContent = 'Crear cita';
-  }
+  document.getElementById('datos_cita').value = datosCita;
+  document.getElementById('telefono_final').value = telefono;
 });
 </script>
 </body>
